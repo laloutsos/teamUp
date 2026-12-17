@@ -66,7 +66,7 @@ class TeamController extends Controller
 
         return redirect()
             ->route('teams.show', $team)
-            ->with('success', 'Team created successfully!');
+            ->with('success', __('Team created successfully!'));
     }
 
     public function show(Team $team)
@@ -129,6 +129,6 @@ class TeamController extends Controller
 
         return redirect()
             ->route('teams.show', $team)
-            ->with('success', 'Team updated successfully!');
+            ->with('success', __('Team updated successfully!'));
     }
 }

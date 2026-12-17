@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use GuzzleHttp\Exception\GuzzleException;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Illuminate\Support\Str;
 
 class LoginController extends Controller
@@ -32,12 +33,12 @@ class LoginController extends Controller
             // Regenerate the session to prevent fixation attacks
             $request->session()->regenerate();
 
-            return redirect()->intended(route('home'))->with('success', 'You are now logged in!');
+            return redirect()->intended(route('home'))->with('success', __('You are now logged in!'));
         }
 
         // If Auth fails redirect back with an error
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records'
+            'email' => __(__('The provided credentials do not match our records'))
         ])->onlyInput('email');
     }
 
@@ -60,24 +61,30 @@ class LoginController extends Controller
 
     public function handleGoogleCallback()
     {
-        $googleUser = Socialite::driver('google')->user();
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (GuzzleException|InvalidStateException) {
+            return to_route('login')->withErrors(['email' => __('Google sign-in could not be completed. Please try again.')]);
+        }
 
-        $user = User::where('google_id', $googleUser->id)
-            ->orWhere('email', $googleUser->email)
-            ->first();
+        $user = User::where('google_id', $googleUser->id)->first();
 
-        if ($user) {
-            $user->update([
-                'google_id' => $googleUser->id,
-                'name' => $googleUser->name,
-            ]);
-        } else {
-            $user = User::create([
-                'name' => $googleUser->name,
-                'email' => $googleUser->email,
-                'google_id' => $googleUser->id,
-                'password' => Str::password(12),
-            ]);
+        if (!$user) {
+            if (!$googleUser->email || !filter_var($googleUser->getRaw()['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                return to_route('login')->withErrors(['email' => __('Google must verify your email before you can sign in.')]);
+            }
+
+            $user = User::firstOrNew(['email' => $googleUser->email]);
+            if ($user->google_id && $user->google_id !== $googleUser->id) {
+                return to_route('login')->withErrors(['email' => __('This address is already associated with another account.')]);
+            }
+
+            if (!$user->exists) {
+                $user->name = $googleUser->name ?: Str::before($googleUser->email, '@');
+                $user->password = Str::password(48);
+            }
+
+            $user->forceFill(['google_id' => $googleUser->id, 'email_verified_at' => now()])->save();
         }
 
         Auth::login($user);

@@ -34,6 +34,6 @@ class RegisterController extends Controller
         // Create User with location data
         User::create($validatedData);
 
-        return redirect()->route('login')->with('success', 'You are registered and can login');
+        return redirect()->route('login')->with('success', __('You are registered and can login'));
     }
 }

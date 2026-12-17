@@ -21,7 +21,7 @@ class TeamMembershipController extends Controller
 
         // The owner cannot request to join their own team.
         if ((int) $team->created_by === (int) $user->id) {
-            return back()->with('error', 'You are already the owner of this team.');
+            return back()->with('error', __('You are already the owner of this team.'));
         }
 
         // Prevent duplicate membership or requests.
@@ -30,7 +30,7 @@ class TeamMembershipController extends Controller
             ->exists();
 
         if ($alreadyExists) {
-            return back()->with('error', 'You have already joined or requested to join this team.');
+            return back()->with('error', __('You have already joined or requested to join this team.'));
         }
 
         // Check team capacity.
@@ -39,7 +39,7 @@ class TeamMembershipController extends Controller
             ->count();
 
         if ($team->max_members !== null && $activeMembers >= $team->max_members) {
-            return back()->with('error', 'This team is already full.');
+            return back()->with('error', __('This team is already full.'));
         }
 
         $team->memberships()->create([
@@ -56,7 +56,8 @@ class TeamMembershipController extends Controller
             $owner->notify(new TeamNotification([
                 'category' => 'team',
                 'title' => 'New Join Request',
-                'message' => $user->name . ' has requested to join ' . $team->name . '.',
+                'message' => ':name requested to join :team.',
+                'parameters' => ['name' => $user->name, 'team' => $team->name],
                 'icon' => 'fa-user-plus',
                 'url' => route('teams.show', $team),
                 'team_id' => $team->id,
@@ -67,7 +68,7 @@ class TeamMembershipController extends Controller
 
         return back()->with(
             'success',
-            'Your join request has been submitted!'
+            __('Your join request has been submitted!')
         );
     }
 
@@ -89,7 +90,7 @@ class TeamMembershipController extends Controller
             ->count();
 
         if ($team->max_members !== null && $activeMembers >= $team->max_members) {
-            return back()->with('error', 'The team is already full. You cannot approve this request.');
+            return back()->with('error', __('The team is already full. You cannot approve this request.'));
         }
 
         $membership->update([
@@ -101,7 +102,8 @@ class TeamMembershipController extends Controller
         $user->notify(new TeamNotification([
             'category' => 'team',
             'title' => 'Join Request Approved',
-            'message' => 'Your request to join ' . $team->name . ' has been approved!',
+            'message' => 'Your request to join :team was approved.',
+            'parameters' => ['team' => $team->name],
             'icon' => 'fa-circle-check',
             'url' => route('teams.show', $team),
             'team_id' => $team->id,
@@ -111,7 +113,7 @@ class TeamMembershipController extends Controller
 
         return back()->with(
             'success',
-            $user->name . ' has been added to the team!'
+            __(':name was added to the team.', ['name' => $user->name])
         );
     }
 
@@ -133,7 +135,8 @@ class TeamMembershipController extends Controller
         $user->notify(new TeamNotification([
             'category' => 'team',
             'title' => 'Join Request Rejected',
-            'message' => 'Your request to join ' . $team->name . ' was rejected.',
+            'message' => 'Your request to join :team was declined.',
+            'parameters' => ['team' => $team->name],
             'icon' => 'fa-circle-xmark',
             'url' => route('teams.show', $team),
             'team_id' => $team->id,
@@ -143,7 +146,7 @@ class TeamMembershipController extends Controller
 
         return back()->with(
             'success',
-            'Join request from ' . $user->name . ' has been rejected.'
+            __('The request from :name was declined.', ['name' => $user->name])
         );
     }
 
@@ -166,7 +169,8 @@ class TeamMembershipController extends Controller
         $user->notify(new TeamNotification([
             'category' => 'team',
             'title' => 'Removed from Team',
-            'message' => 'You have been removed from ' . $team->name . '.',
+            'message' => 'You have been removed from :team.',
+            'parameters' => ['team' => $team->name],
             'icon' => 'fa-user-minus',
             'url' => route('teams.show', $team),
             'team_id' => $team->id,
@@ -176,7 +180,7 @@ class TeamMembershipController extends Controller
 
         return back()->with(
             'success',
-            $user->name . ' has been removed from the team.'
+            __(':name was removed from the team.', ['name' => $user->name])
         );
     }
 }

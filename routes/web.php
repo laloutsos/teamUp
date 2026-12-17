@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamMembershipController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AccountSettingsController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home')->middleware('auth');
 Route::get('/games/search', [GameController::class, 'search'])->name('games.search');
@@ -41,6 +42,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::post('/games/{game}/apply', [ApplicantController::class, 'store'])->name('applicant.store')->middleware('auth');
+Route::patch('/applicants/{applicant}/approve', [ApplicantController::class, 'approve'])->name('applicant.approve')->middleware('auth');
 Route::delete('/applicants/{applicant}', [ApplicantController::class, 'destroy'])->name('applicant.destroy')->middleware('auth');
 
 Route::get('/geocode', [GeocodeController::class, 'geocode']);
@@ -119,6 +121,19 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.destroyAll');
 
     // Messages
+    Route::view('/chat', 'chat.index')->name('chat');
+});
 
-    Route::get("chat", ChatMessage::class)->name("chat");
+Route::middleware('auth')->prefix('settings')->name('settings.')->group(function () {
+    Route::get('/', [AccountSettingsController::class, 'index'])->name('index');
+    Route::put('/language', [AccountSettingsController::class, 'updateLocale'])->name('language');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile');
+    Route::post('/email', [AccountSettingsController::class, 'requestEmailChange'])->middleware('throttle:5,1')->name('email.change');
+    Route::post('/email/proof', [AccountSettingsController::class, 'requestEmailProof'])->middleware('throttle:3,15')->name('email.proof');
+    Route::get('/email/confirm/{purpose}/{token}', [AccountSettingsController::class, 'reviewConfirmation'])
+        ->whereIn('purpose', ['change', 'verify'])->middleware('signed')->name('email.confirm');
+    Route::post('/email/confirm/{purpose}/{token}', [AccountSettingsController::class, 'confirmEmail'])
+        ->whereIn('purpose', ['change', 'verify'])->middleware(['signed', 'throttle:5,1'])->block()->name('email.complete');
+    Route::put('/password', [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password');
+    Route::delete('/', [AccountSettingsController::class, 'destroy'])->middleware('throttle:5,1')->name('destroy');
 });

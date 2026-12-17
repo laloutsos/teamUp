@@ -1,11 +1,11 @@
 <x-layout>
     <!-- Header Section -->
     <div class="mb-6 flex flex-col items-center justify-center text-center space-y-1">
-        <h2 class="text-2xl font-bold tracking-tight text-gray-800 dark:text-gray-100">
-            Bookmarked Games
+        <h2 class="text-2xl font-bold tracking-tight text-ink">
+            {{ __('Bookmarked Games') }}
         </h2>
-        <p class="text-xs text-gray-400 dark:text-gray-400 font-medium">
-            Your saved matches and favorite games in one place.
+        <p class="text-xs text-ink-muted font-medium">
+            {{ __('Your saved matches and favorite games in one place.') }}
         </p>
     </div>
 
@@ -15,10 +15,10 @@
             <x-game-card :game="$game" />
         @empty
             <div
-                class="col-span-full bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/80 rounded-3xl p-10 text-center space-y-2 shadow-sm transition-colors">
-                <i class="fa-solid fa-bookmark text-sky-500 dark:text-sky-400 text-3xl mb-2"></i>
-                <p class="text-gray-700 dark:text-gray-200 font-bold">No saved games yet</p>
-                <p class="text-gray-400 dark:text-gray-400 text-xs">Bookmark games to easily find them later.</p>
+                class="col-span-full bg-surface border border-line rounded-3xl p-10 text-center space-y-2 shadow-sm transition-colors">
+                <i class="fa-solid fa-bookmark text-accent text-3xl mb-2"></i>
+                <p class="text-ink-secondary font-bold">{{ __('No saved games yet') }}</p>
+                <p class="text-ink-muted text-xs">{{ __('Bookmark games to easily find them later.') }}</p>
             </div>
         @endforelse
     </div>

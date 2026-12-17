@@ -1,23 +1,17 @@
-@props(['url' => '/', 'active' => false, 'icon' => null, 'mobile' => false])
+@props(['url', 'active' => false, 'icon', 'action' => false, 'avatar' => null])
 
-@if ($mobile)
-    <a href="{{ $url }}"
-        class="flex flex-col items-center gap-0.5 text-[10px] sm:text-xs font-medium transition-colors {{ $active ? 'text-sky-500 dark:text-sky-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100' }}">
-        @if ($icon)
-            <i class="fa-solid fa-{{ $icon }} text-base sm:text-lg"></i>
-        @endif
-        <span>{{ $slot }}</span>
-    </a>
-@else
-    <a href="{{ $url }}"
-        class="flex items-center gap-2 py-2 transition-colors relative {{ $active ? 'text-sky-500 dark:text-sky-400 font-bold' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium' }}">
-        @if ($icon)
-            <i class="fa-solid fa-{{ $icon }} text-base"></i>
-        @endif
-        <span>{{ $slot }}</span>
-
-        @if ($active)
-            <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-500 dark:bg-sky-400 rounded-full"></span>
-        @endif
-    </a>
-@endif
+<a href="{{ $url }}" @if ($active) aria-current="page" @endif
+    @class([
+        'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[10px] font-semibold transition-colors sm:min-w-[5rem] sm:px-3 sm:text-xs',
+        'bg-primary text-on-primary hover:bg-primary-hover' => $action,
+        'ring-2 ring-accent ring-offset-2 ring-offset-surface' => $action && $active,
+        'bg-accent-tint text-accent' => !$action && $active,
+        'text-ink-muted hover:bg-accent-soft hover:text-accent' => !$action && !$active,
+    ])>
+    @if ($avatar)
+        <img src="{{ asset('storage/'.$avatar) }}" alt="" class="h-4 w-4 rounded-full object-cover ring-1 ring-current">
+    @else
+        <i class="fa-solid fa-{{ $icon }} text-base" aria-hidden="true"></i>
+    @endif
+    <span>{{ $slot }}</span>
+</a>

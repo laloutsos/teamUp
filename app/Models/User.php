@@ -92,4 +92,15 @@ class User extends Authenticatable
             ->wherePivot('status', 'active')
             ->withTimestamps();
     }
+
+    // Chat relationships
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class, 'sender_id');
+    }
+
+    public function receivedMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class, 'receiver_id');
+    }
 }

@@ -28,6 +28,11 @@ class Team extends Model
         return $this->hasMany(TeamMembership::class);
     }
 
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class);
+    }
+
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(

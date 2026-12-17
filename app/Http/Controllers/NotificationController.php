@@ -69,7 +69,7 @@ class NotificationController extends Controller
             ->unreadNotifications()
             ->update(['read_at' => now()]);
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', __('All notifications marked as read.'));
     }
 
     /**
@@ -83,7 +83,7 @@ class NotificationController extends Controller
 
         $userNotification->delete();
 
-        return back()->with('success', 'Notification deleted successfully.');
+        return back()->with('success', __('Notification deleted successfully.'));
     }
 
     /**
@@ -95,6 +95,6 @@ class NotificationController extends Controller
             ->notifications()
             ->delete();
 
-        return back()->with('success', 'All notifications deleted successfully.');
+        return back()->with('success', __('All notifications deleted successfully.'));
     }
 }

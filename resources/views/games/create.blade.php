@@ -1,132 +1,63 @@
-<x-layout>
-    <x-slot name="title">Create Game</x-slot>
-
-    <div class="max-w-2xl mx-auto px-4 py-8">
-        <div
-            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/80 rounded-xl shadow-sm overflow-hidden transition-colors">
-
-            <!-- Header Bar -->
-            <div
-                class="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-700/60 bg-gray-50/50 dark:bg-gray-800/50">
-
-                <a href="{{ route('games.index') }}"
-                    class="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-sky-500 dark:hover:text-sky-400 transition-colors">
-                    <i class="fa-solid fa-chevron-left"></i>
-                    <span>Back</span>
-                </a>
-
-                <h1 class="text-base font-bold text-gray-900 dark:text-white">
-                    Create New Game
-                </h1>
-
-                <div class="w-8"></div>
-            </div>
-
-            <!-- Form -->
-            <form method="POST" action="{{ route('games.store') }}" class="p-6 space-y-6">
+<x-layout :title="__($editing ? 'Edit game' : ($repeating ? 'Organize it again' : 'Organize a game'))">
+    <div class="mx-auto max-w-2xl px-4 py-8">
+        <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+            <header class="flex items-center justify-between gap-4 border-b border-line bg-surface-muted/50 p-4">
+                <a href="{{ route('games.index') }}" class="text-xs font-semibold text-ink-secondary hover:text-accent">{{ __('Back') }}</a>
+                <h1 class="font-bold text-ink">{{ __($editing ? 'Edit game' : ($repeating ? 'Organize it again' : 'Organize a game')) }}</h1>
+            </header>
+            <form method="POST" action="{{ $editing ? route('games.update', $game) : route('games.store') }}" class="space-y-5 p-6">
                 @csrf
+                @if ($editing)
+                    @method('PUT')
+                @endif
+                @if ($repeating)
+                    <input type="hidden" name="repeat" value="{{ $game->id }}">
+                    <p class="rounded-xl bg-accent-soft p-3 text-sm text-accent">{{ $game->displayTitle() }} · {{ $game->exact_location ?: $game->city }}</p>
+                @else
+                    @php($sports = array_unique([...\App\Models\Game::SPORTS, ...($game ? [$game->game_type] : [])]))
+                    <x-inputs.select id="game_type" name="game_type" :label="__('Sport')"
+                        :value="$game?->game_type ?? 'Football'" :options="array_combine($sports, array_map(fn ($sport) => __($sport), $sports))" />
+                    <x-inputs.text id="city" name="city" :label="__('Venue or area')" :value="$game?->city" required maxlength="255" />
+                @endif
 
-                <!-- Section: Game Details -->
-                <div class="space-y-4">
-                    <div
-                        class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 pb-1 border-b border-gray-100 dark:border-gray-700/60">
-                        <i class="fa-solid fa-gamepad text-sky-500 dark:text-sky-400"></i>
-                        <span>Game Details</span>
-                    </div>
-
-                    <!-- Game Title -->
-                    <x-inputs.text id="title" name="title" label="Game Title"
-                        placeholder="e.g. 5v5 Friendly Football Match" />
-
-                    <!-- Description -->
-                    <x-inputs.text-area id="description" name="description" label="Description"
-                        placeholder="Looking for a friendly match..." />
-
-                    <!-- Game Type & Bet Amount -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                        <x-inputs.select id="game_type" name="game_type" label="Game Type"
-                            value="{{ old('game_type') }}" :options="[
-                                'Football' => 'Football',
-                                'Basketball' => 'Basketball',
-                                'Volleyball' => 'Volleyball',
-                                'Tennis' => 'Tennis',
-                                'Other' => 'Other',
-                            ]" />
-
-                        <x-inputs.text id="bet" name="bet" label="Bet Amount (€)" type="number"
-                            placeholder="0" />
-
-                    </div>
-
-                    <!-- Competitive -->
-                    <x-inputs.select id="competitive" name="competitive" label="Competitive"
-                        value="{{ old('competitive') }}" :options="[
-                            0 => 'No',
-                            1 => 'Yes',
-                        ]" />
-
-                    <!-- Tags -->
-                    <x-inputs.text id="tags" name="tags" label="Tags (comma-separated)"
-                        placeholder="outdoor, 5v5, night-game, beginner-friendly" />
-
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-inputs.text id="starts_at" name="starts_at" type="datetime-local" :label="__('Date and time')"
+                        :value="$repeating ? '' : $game?->localStart()?->format('Y-m-d\TH:i')" :required="! $editing" />
+                    @if (! $repeating || $game->player_slots === null)
+                        <x-inputs.text id="player_slots" name="player_slots" type="number" :label="__('How many players are needed?')"
+                            :value="$game?->player_slots" min="1" max="100" :required="! $editing" />
+                    @endif
                 </div>
 
-                <!-- Section: Location & Contact -->
-                <div class="space-y-4 pt-2">
-                    <div
-                        class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 pb-1 border-b border-gray-100 dark:border-gray-700/60">
-                        <i class="fa-solid fa-location-dot text-sky-500 dark:text-sky-400"></i>
-                        <span>Location & Contact</span>
-                    </div>
-
-                    <!-- City & Location -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <x-inputs.text id="city" name="city" label="City" placeholder="Thessaloniki" />
-
-                        <x-inputs.text id="exact_location" name="exact_location" label="Exact Location"
-                            placeholder="Toumba" />
-                    </div>
-
-                    <!-- Contact Email & Phone -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1"
-                                for="contact_email">
-                                Contact Email
-                            </label>
-
-                            <input id="contact_email" type="email" name="contact_email"
-                                value="{{ old('contact_email') }}"
-                                class="w-full px-3.5 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:bg-white dark:focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 dark:focus:border-sky-400 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-400"
-                                placeholder="organizer@example.com" />
-
-                            @error('contact_email')
-                                <p class="text-red-500 dark:text-rose-400 text-xs mt-1">{{ $message }}</p>
-                            @enderror
+                @unless ($repeating)
+                    <details class="rounded-xl border border-line p-4" @if ($errors->any()) open @endif>
+                        <summary class="cursor-pointer text-sm font-semibold text-accent">{{ __('More details') }}</summary>
+                        <div class="mt-4 space-y-4">
+                            <x-inputs.text id="title" name="title" :label="__('Custom title')" :value="$game?->auto_title ? '' : $game?->title" />
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <x-inputs.text id="bet" name="bet" type="number" min="0" :label="__('Cost / stake (€)')" :value="$game?->bet" />
+                                <x-inputs.select id="skill_level" name="skill_level" :label="__('Level')" :value="$game?->skill_level"
+                                    :options="array_combine(\App\Models\Game::LEVELS, array_map(fn ($level) => __($level), \App\Models\Game::LEVELS))" />
+                                <x-inputs.select id="competitive" name="competitive" :label="__('Format')" :value="(int) $game?->competitive"
+                                    :options="[0 => __('Friendly'), 1 => __('Competitive')]" />
+                                <x-inputs.select id="instant_booking" name="instant_booking" :label="__('How players join')" :value="(int) $game?->instant_booking"
+                                    :options="[0 => __('Organizer confirms'), 1 => __('Instant booking')]" />
+                            </div>
+                            <x-inputs.text-area id="description" name="description" :label="__('Note to players')" :value="$game?->description" rows="3" />
+                            <x-inputs.text id="exact_location" name="exact_location" :label="__('Exact location')" :value="$game?->exact_location" />
+                            <x-inputs.text id="tags" name="tags" :label="__('Tags (comma-separated)')" :value="$game?->tags" />
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <x-inputs.text id="contact_email" name="contact_email" type="email" :label="__('Contact email')" :value="$game?->contact_email" />
+                                <x-inputs.text id="contact_phone" name="contact_phone" type="tel" :label="__('Contact phone')" :value="$game?->contact_phone" />
+                            </div>
+                            <x-inputs.text-area id="more_information" name="more_information" :label="__('Additional instructions')" :value="$game?->more_information" rows="3" />
                         </div>
+                    </details>
+                @endunless
 
-                        <x-inputs.text id="contact_phone" name="contact_phone" label="Contact Phone"
-                            placeholder="+30 6912345678" />
-
-                    </div>
-
-                    <!-- More Information -->
-                    <x-inputs.text-area id="more_information" name="more_information"
-                        label="More Information / Instructions"
-                        placeholder="Additional details for players joining..." />
-
-                </div>
-
-                <!-- Submit Button -->
-                <div class="pt-4 border-t border-gray-100 dark:border-gray-700/60">
-                    <button type="submit"
-                        class="w-full py-2.5 px-4 bg-sky-500 hover:bg-sky-600 dark:bg-sky-500 dark:hover:bg-sky-400 active:bg-sky-700 text-white text-sm font-semibold rounded-xl transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500/50 cursor-pointer">
-                        Submit
-                    </button>
-                </div>
-
+                <button class="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover">
+                    {{ __($editing ? 'Save changes' : 'Organize a game') }}
+                </button>
             </form>
         </div>
     </div>

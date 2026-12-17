@@ -1,212 +1,74 @@
-@auth
-    @php
-        $unreadNotificationsCount = auth()->user()->unreadNotifications()->count();
-    @endphp
-@endauth
-
-<!-- Header (Sticky Top) -->
-<header <header data-auth-user-id="{{ auth()->id() }}"
-    class="bg-white dark:bg-gray-800/95 border-b border-gray-200/80 dark:border-gray-700/80 sticky top-0 z-50 backdrop-blur-md transition-colors duration-200">
-
-    <div class="w-full px-4 md:px-10 h-16 flex justify-between items-center">
-
-        <!-- Logo (Left) -->
-        <h1 class="text-2xl font-bold tracking-tight">
-            <a href="{{ url('/') }}"
-                class="bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 bg-clip-text text-transparent hover:opacity-90 transition-opacity">
-                TeamUp
+<header data-auth-user-id="{{ auth()->id() }}"
+    class="teamup-header sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md transition-colors">
+    <div class="flex h-16 w-full items-center justify-between gap-1 px-2.5 sm:px-4 md:px-10">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            <a href="{{ route('home') }}"
+                class="bg-gradient-to-r from-brand-start to-brand-end bg-clip-text text-transparent transition-opacity hover:opacity-90">
+                {{ __('TeamUp') }}
             </a>
         </h1>
 
-        <!-- Right Side Container -->
-        <div class="flex items-center gap-4">
-
-            <!-- Desktop Navigation (Authenticated Only) -->
+        <div class="flex items-center gap-0.5 sm:gap-2">
             @auth
-                <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                @php($unreadNotificationsCount = auth()->user()->unreadNotifications()->count())
+                <a href="{{ route('teams.index') }}" aria-label="{{ __('Teams') }}" title="{{ __('Teams') }}"
+                    @if (request()->routeIs('teams.*')) aria-current="page" @endif
+                    class="inline-flex h-9 items-center gap-2 rounded-xl px-2 text-sm font-semibold hover:bg-accent-soft hover:text-accent {{ request()->routeIs('teams.*') ? 'bg-accent-soft text-accent' : 'text-ink-muted' }}">
+                    <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+                    <span class="hidden md:inline">{{ __('Teams') }}</span>
+                </a>
+                <a href="{{ route('bookmarks.index') }}" aria-label="{{ __('Saved games') }}" title="{{ __('Saved games') }}"
+                    @if (request()->routeIs('bookmarks.index')) aria-current="page" @endif
+                    class="inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold transition-colors hover:bg-accent-soft hover:text-accent {{ request()->routeIs('bookmarks.index') ? 'bg-accent-soft text-accent' : 'text-ink-muted' }}">
+                    <i class="fa-regular fa-bookmark" aria-hidden="true"></i>
+                    <span class="hidden md:inline">{{ __('Saved games') }}</span>
+                </a>
 
-                    <x-nav-link url="/" :active="request()->is('/')" icon="house">
-                        Home
-                    </x-nav-link>
+                <a href="{{ route('notifications.index') }}" aria-label="{{ __('Notifications') }}" title="{{ __('Notifications') }}"
+                    @if (request()->routeIs('notifications.*')) aria-current="page" @endif
+                    class="relative grid h-9 w-9 place-items-center rounded-xl transition-colors hover:bg-accent-soft hover:text-accent {{ request()->routeIs('notifications.*') ? 'bg-accent-soft text-accent' : 'text-ink-muted' }}">
+                    <i class="fa-regular fa-bell text-lg" aria-hidden="true"></i>
+                    <span data-notification-count data-count="{{ $unreadNotificationsCount }}"
+                        class="absolute -top-1 -right-1 min-w-[18px] rounded-full border-2 border-surface bg-primary px-1 text-center text-[10px] leading-[14px] font-bold text-on-primary {{ $unreadNotificationsCount === 0 ? 'hidden' : '' }}">
+                        {{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}
+                    </span>
+                </a>
 
-                    <x-nav-link url="/games" :active="request()->is('games') && !request()->is('games/create')" icon="compass">
-                        All Games
-                    </x-nav-link>
-
-                    <x-nav-link url="/bookmarks" :active="request()->is('bookmarks')" icon="bookmark">
-                        Saved Games
-                    </x-nav-link>
-
-                    <!-- Notifications -->
-                    <a href="{{ route('notifications.index') }}"
-                        class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl
-                        {{ request()->routeIs('notifications.*')
-                            ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400'
-                            : 'text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60 hover:text-sky-500 dark:hover:text-sky-400' }}
-                        transition-all">
-
-                        <i class="fa-regular fa-bell text-lg"></i>
-
-                        <span data-notification-count data-count="{{ $unreadNotificationsCount }}"
-                            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-white dark:border-gray-800 {{ $unreadNotificationsCount === 0 ? 'hidden' : '' }}">
-                            {{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}
-                        </span>
-                    </a>
-
-                    <!-- Dashboard / Profile -->
-                    <a href="{{ url('/dashboard') }}"
-                        class="inline-flex items-center gap-2 {{ request()->is('dashboard') ? 'text-sky-500 dark:text-sky-400 font-bold' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }} transition-colors">
-
-                        @if (auth()->user()->avatar)
-                            <img src="{{ asset('storage/' . auth()->user()->avatar) }}" alt="Avatar"
-                                class="w-7 h-7 rounded-full object-cover border {{ request()->is('dashboard') ? 'border-sky-500 ring-2 ring-sky-200 dark:ring-sky-900/50' : 'border-gray-200 dark:border-gray-600' }}">
-                        @else
-                            <i class="fa-solid fa-user text-base"></i>
-                        @endif
-
-                        <span>Dashboard</span>
-                    </a>
-
-                    <div class="h-4 w-px bg-gray-200 dark:bg-gray-700"></div>
-
-                    <!-- Desktop Dark Mode Toggle -->
-                    <button onclick="toggleDarkMode()" type="button"
-                        class="p-2 text-gray-500 dark:text-gray-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
-                        aria-label="Toggle Theme">
-
-                        <i class="fa-solid fa-sun theme-toggle-sun text-amber-400 text-base"></i>
-                        <i class="fa-solid fa-moon theme-toggle-moon text-base"></i>
-                    </button>
-
-                    <!-- Desktop Logout -->
-                    <form method="POST" action="{{ route('logout') }}" class="inline-flex items-center">
-                        @csrf
-
-                        <button type="submit"
-                            class="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 font-medium transition-colors cursor-pointer whitespace-nowrap">
-
-                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
-
-                    <!-- Create Game -->
-                    <a href="{{ url('/games/create') }}"
-                        class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 dark:bg-sky-500 dark:hover:bg-sky-400 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm shadow-sky-500/20 transition-all whitespace-nowrap active:scale-95">
-
-                        <i class="fa-solid fa-square-plus"></i>
-                        <span>Create Game</span>
-                    </a>
-
-                </nav>
-            @else
-                <!-- Desktop Dark Mode Toggle (Guests) -->
-                <button onclick="toggleDarkMode()" type="button"
-                    class="hidden md:block p-2 text-gray-500 dark:text-gray-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
-                    aria-label="Toggle Theme">
-
-                    <i class="fa-solid fa-sun theme-toggle-sun text-amber-400 text-base"></i>
-                    <i class="fa-solid fa-moon theme-toggle-moon text-base"></i>
-                </button>
-
+                <a href="{{ route('settings.index') }}" aria-label="{{ __('Settings') }}" title="{{ __('Settings') }}"
+                    @if (request()->routeIs('settings.*')) aria-current="page" @endif
+                    class="inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold transition-colors hover:bg-accent-soft hover:text-accent {{ request()->routeIs('settings.*') ? 'bg-accent-soft text-accent' : 'text-ink-muted' }}">
+                    <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    <span class="hidden md:inline">{{ __('Settings') }}</span>
+                </a>
             @endauth
 
-            <!-- Mobile Header Right -->
-            <div class="md:hidden flex items-center gap-2">
+            <button type="button" onclick="toggleDarkMode()" aria-label="{{ __('Toggle theme') }}" title="{{ __('Toggle theme') }}"
+                class="grid h-9 w-9 cursor-pointer place-items-center rounded-xl text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent">
+                <i class="fa-solid fa-sun theme-toggle-sun text-accent" aria-hidden="true"></i>
+                <i class="fa-solid fa-moon theme-toggle-moon" aria-hidden="true"></i>
+            </button>
 
-                <!-- Mobile Dark Mode Toggle -->
-                <button onclick="toggleDarkMode()" type="button"
-                    class="p-2 text-gray-500 dark:text-gray-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
-                    aria-label="Toggle Theme">
-
-                    <i class="fa-solid fa-sun theme-toggle-sun text-amber-400 text-base"></i>
-                    <i class="fa-solid fa-moon theme-toggle-moon text-base"></i>
-                </button>
-
-                @auth
-
-                    <!-- Mobile Notifications -->
-                    <a href="{{ route('notifications.index') }}"
-                        class="relative flex items-center justify-center w-9 h-9 rounded-xl
-                        {{ request()->routeIs('notifications.*')
-                            ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400'
-                            : 'text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/60' }}
-                        transition-colors">
-
-                        <i class="fa-regular fa-bell text-lg"></i>
-
-                        @if ($unreadNotificationsCount > 0)
-                            <span
-                                class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 flex items-center justify-center bg-rose-500 text-white text-[9px] font-bold rounded-full border-2 border-white dark:border-gray-800">
-
-                                {{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}
-
-                            </span>
-                        @endif
-
-                    </a>
-
-                    <!-- Mobile Logout -->
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-
-                        <button type="submit"
-                            class="flex items-center gap-1.5 text-xs font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 rounded-full border border-rose-100 dark:border-rose-900/60 active:scale-95 transition-all">
-
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
-
-                @endauth
-
-            </div>
-
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" aria-label="{{ __('Log out') }}" title="{{ __('Log out') }}"
+                        class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        <span class="hidden md:inline">{{ __('Logout') }}</span>
+                    </button>
+                </form>
+            @endauth
         </div>
     </div>
 </header>
 
-
-<!-- Mobile Bottom Navigation (Authenticated Only) -->
 @auth
-    <nav
-        class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200/80 dark:border-gray-700/80 px-4 py-2 shadow-lg flex justify-between items-center">
-
-        <!-- Home -->
-        <x-nav-link url="/" :active="request()->is('/')" icon="house" :mobile="true">
-            Home
-        </x-nav-link>
-
-        <!-- All Games -->
-        <x-nav-link url="/games" :active="request()->is('games') && !request()->is('bookmarks')" icon="compass" :mobile="true">
-            Games
-        </x-nav-link>
-
-        <!-- Create Game -->
-        <a href="{{ url('/games/create') }}"
-            class="flex items-center justify-center w-10 h-10 bg-gradient-to-tr from-sky-400 to-sky-600 text-white rounded-full shadow-md active:scale-95 transition-transform -mt-2">
-
-            <i class="fa-solid fa-plus text-lg"></i>
-        </a>
-
-        <!-- Saved Games -->
-        <x-nav-link url="/bookmarks" :active="request()->is('bookmarks')" icon="bookmark" :mobile="true">
-            Saved
-        </x-nav-link>
-
-        <!-- Mobile Dashboard / Profile -->
-        <a href="{{ url('/dashboard') }}"
-            class="flex flex-col items-center gap-0.5 text-[10px] font-medium transition-all {{ request()->is('dashboard') ? 'text-sky-500 dark:text-sky-400 font-bold' : 'text-gray-500 dark:text-gray-400' }}">
-
-            @if (auth()->user()->avatar)
-                <img src="{{ asset('storage/' . auth()->user()->avatar) }}" alt="Avatar"
-                    class="w-6 h-6 rounded-full object-cover border {{ request()->is('dashboard') ? 'border-sky-500 ring-2 ring-sky-200 dark:ring-sky-900/50' : 'border-gray-300 dark:border-gray-600' }}">
-            @else
-                <i class="fa-solid fa-user text-base"></i>
-            @endif
-
-            <span>Profile</span>
-        </a>
-
+    <nav aria-label="{{ __('Main navigation') }}"
+        class="teamup-dock fixed z-50 grid grid-cols-5 items-stretch gap-1 rounded-full border border-line bg-surface/95 p-1.5 shadow-xl shadow-scrim/20 backdrop-blur-md sm:gap-2 sm:p-2">
+        <x-nav-link :url="route('home')" :active="request()->routeIs('home')" icon="house">{{ __('Home') }}</x-nav-link>
+        <x-nav-link :url="route('games.index')" :active="request()->routeIs('games.index', 'games.show', 'games.edit', 'games.search')" icon="compass">{{ __('Games') }}</x-nav-link>
+        <x-create-menu />
+        <x-nav-link :url="route('chat')" :active="request()->routeIs('chat')" icon="comments">{{ __('Chat') }}</x-nav-link>
+        <x-nav-link :url="route('dashboard.index')" :active="request()->routeIs('dashboard.index')" icon="user" :avatar="auth()->user()->avatar">{{ __('Profile') }}</x-nav-link>
     </nav>
 @endauth

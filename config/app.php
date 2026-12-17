@@ -66,6 +66,7 @@ return [
     */
 
     'timezone' => 'UTC',
+    'game_timezone' => env('GAME_TIMEZONE', 'Europe/Athens'),
 
     /*
     |--------------------------------------------------------------------------

@@ -16,7 +16,7 @@ class BookmarkController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $bookmarks = $user->bookmarkedGames()->paginate(9);
+        $bookmarks = $user->bookmarkedGames()->withParticipation($user->id)->paginate(9);
 
         return view('games.bookmarked')->with('bookmarks', $bookmarks);
     }
@@ -27,12 +27,12 @@ class BookmarkController extends Controller
         $user = Auth::user();
 
         if ($user->bookmarkedGames()->where('game_id', $game->id)->exists()) {
-            return back()->with('status', 'Game is already bookmarked');
+            return back()->with('status', __('Game is already bookmarked'));
         }
 
         $user->bookmarkedGames()->attach($game->id);
 
-        return back()->with('success', 'Game bookmarked successfully!');
+        return back()->with('success', __('Game bookmarked successfully!'));
     }
 
     public function destroy(Game $game): RedirectResponse
@@ -42,6 +42,6 @@ class BookmarkController extends Controller
 
         $user->bookmarkedGames()->detach($game->id);
 
-        return back()->with('success', 'Game removed from bookmarks!');
+        return back()->with('success', __('Game removed from bookmarks!'));
     }
 }

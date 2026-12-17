@@ -1,5 +1,7 @@
 
 import './bootstrap';
+import { Alpine, Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm.js';
+import { chatThread } from './chat';
 
 function initializeLiveNotifications() {
     const header = document.querySelector('header[data-auth-user-id]');
@@ -45,16 +47,15 @@ function initializeLiveNotifications() {
             toast.href = notification.url || '/notifications';
 
             toast.className =
-                'flex items-start gap-3 p-4 bg-white dark:bg-gray-800 ' +
-                'border border-gray-200 dark:border-gray-700 rounded-2xl ' +
+                'flex items-start gap-3 p-4 bg-surface ' +
+                'border border-line rounded-2xl ' +
                 'shadow-xl transition-all duration-300 hover:shadow-2xl';
 
-            // Notification icon.
             const iconWrapper = document.createElement('div');
 
             iconWrapper.className =
-                'w-10 h-10 shrink-0 rounded-xl bg-sky-50 dark:bg-sky-950/50 ' +
-                'text-sky-600 dark:text-sky-400 flex items-center justify-center';
+                'w-10 h-10 shrink-0 rounded-xl bg-accent-soft ' +
+                'text-accent flex items-center justify-center';
 
             const icon = document.createElement('i');
             icon.className = `fa-solid ${notification.icon || 'fa-bell'}`;
@@ -67,21 +68,21 @@ function initializeLiveNotifications() {
 
             const title = document.createElement('p');
             title.className =
-                'text-sm font-bold text-gray-900 dark:text-white';
+                'text-sm font-bold text-ink';
 
-            title.textContent = notification.title || 'New Notification';
+            title.textContent = notification.title || window.TeamUpMessages.notification;
 
             const message = document.createElement('p');
             message.className =
-                'mt-1 text-xs text-gray-500 dark:text-gray-400';
+                'mt-1 text-xs text-ink-muted';
 
             message.textContent = notification.message || '';
 
             const label = document.createElement('p');
             label.className =
-                'mt-2 text-[10px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400';
+                'mt-2 text-[10px] font-semibold uppercase tracking-wider text-accent';
 
-            label.textContent = 'New notification';
+            label.textContent = window.TeamUpMessages.notification;
 
             content.append(title, message, label);
             toast.append(iconWrapper, content);
@@ -101,7 +102,7 @@ function initializeLiveNotifications() {
                 }, 300);
             }, 6000);
 
-            // 5. Notify other frontend components about the new notification.
+            // 5. Notify other frontend components.
             window.dispatchEvent(
                 new CustomEvent('teamup:notification', {
                     detail: notification
@@ -110,9 +111,32 @@ function initializeLiveNotifications() {
         });
 }
 
-// Make sure the DOM is ready before initializing Echo.
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeLiveNotifications);
-} else {
+function initializeLiveChat() {
+    const header = document.querySelector('header[data-auth-user-id]');
+    const userId = header?.dataset.authUserId;
+
+    if (!userId || !window.Echo || !document.querySelector('[data-teamup-chat]')) {
+        return;
+    }
+
+    // Listen for incoming messages on the authenticated user's private channel.
+    window.Echo
+        .private(`chat.${userId}`)
+        .listen('.message.sent', () => {
+            Livewire.dispatch('chat-message-received');
+        });
+}
+
+// Initialize Echo listeners when the DOM is ready.
+function initializeTeamUpListeners() {
+    Alpine.data('teamupChatThread', chatThread);
+    Livewire.start();
     initializeLiveNotifications();
+    initializeLiveChat();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeTeamUpListeners);
+} else {
+    initializeTeamUpListeners();
 }

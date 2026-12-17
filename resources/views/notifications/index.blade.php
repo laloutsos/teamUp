@@ -10,13 +10,13 @@
 
             <div>
                 <h1
-                    class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-                    <i class="fa-regular fa-bell text-sky-500"></i>
-                    Notifications
+                    class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight flex items-center gap-3">
+                    <i class="fa-regular fa-bell text-accent"></i>
+                    {{ __('Notifications') }}
                 </h1>
 
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Stay updated with your teams and game activities.
+                <p class="text-sm text-ink-muted mt-1">
+                    {{ __('Stay updated with your teams and game activities.') }}
                 </p>
             </div>
 
@@ -30,26 +30,26 @@
                             @csrf
 
                             <button type="submit"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-600 dark:text-sky-400 text-xs font-semibold rounded-xl transition-colors">
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-accent-soft hover:bg-accent-tint text-accent text-xs font-semibold rounded-xl transition-colors">
 
                                 <i class="fa-solid fa-check-double"></i>
-                                Mark All as Read
+                                {{ __('Mark All as Read') }}
                             </button>
                         </form>
                     @endif
 
                     <!-- Delete All -->
                     <form method="POST" action="{{ route('notifications.destroyAll') }}"
-                        onsubmit="return confirm('Are you sure you want to delete all notifications?')">
+                        data-confirm="{{ __('Are you sure you want to delete all notifications?') }}" onsubmit="return confirm(this.dataset.confirm)">
 
                         @csrf
                         @method('DELETE')
 
                         <button type="submit"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-semibold rounded-xl transition-colors">
+                            class="inline-flex items-center gap-2 px-4 py-2.5 bg-danger-soft hover:bg-danger-tint text-danger text-xs font-semibold rounded-xl transition-colors">
 
                             <i class="fa-solid fa-trash"></i>
-                            Delete All
+                            {{ __('Delete All') }}
                         </button>
                     </form>
 
@@ -63,21 +63,21 @@
 
             <!-- Total Notifications -->
             <div
-                class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/80 rounded-2xl p-4 shadow-sm">
+                class="bg-surface border border-line rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center gap-3">
 
                     <div
-                        class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-500 flex items-center justify-center">
+                        class="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
                         <i class="fa-solid fa-bell"></i>
                     </div>
 
                     <div>
-                        <p class="text-xl font-extrabold text-gray-900 dark:text-white">
+                        <p class="text-xl font-extrabold text-ink">
                             {{ $notifications->total() }}
                         </p>
 
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Total Notifications
+                        <p class="text-xs text-ink-muted">
+                            {{ __('Total Notifications') }}
                         </p>
                     </div>
 
@@ -86,21 +86,21 @@
 
             <!-- Unread Notifications -->
             <div
-                class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/80 rounded-2xl p-4 shadow-sm">
+                class="bg-surface border border-line rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center gap-3">
 
                     <div
-                        class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 flex items-center justify-center">
+                        class="w-10 h-10 rounded-xl bg-danger-soft text-danger flex items-center justify-center">
                         <i class="fa-solid fa-envelope"></i>
                     </div>
 
                     <div>
-                        <p class="text-xl font-extrabold text-gray-900 dark:text-white">
+                        <p class="text-xl font-extrabold text-ink">
                             {{ $unreadCount }}
                         </p>
 
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Unread
+                        <p class="text-xs text-ink-muted">
+                            {{ __('Unread') }}
                         </p>
                     </div>
 
@@ -111,43 +111,43 @@
 
         <!-- Notifications List -->
         <section
-            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/80 rounded-3xl shadow-sm overflow-hidden">
+            class="bg-surface border border-line rounded-3xl shadow-sm overflow-hidden">
 
             <!-- Section Header -->
             <div
-                class="px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700/70 flex items-center justify-between">
+                class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between">
 
-                <h2 class="font-bold text-gray-900 dark:text-white">
-                    Recent Activity
+                <h2 class="font-bold text-ink">
+                    {{ __('Recent Activity') }}
                 </h2>
 
-                <span class="text-xs text-gray-400 dark:text-gray-500">
-                    Latest first
+                <span class="text-xs text-ink-muted">
+                    {{ __('Latest first') }}
                 </span>
 
             </div>
 
             <!-- Notification Items -->
-            <div class="divide-y divide-gray-100 dark:divide-gray-700/60">
+            <div class="divide-y divide-line">
 
                 @forelse ($notifications as $notification)
                     @php
-                        $data = $notification->data;
+                        $data = \App\Notifications\TeamNotification::localized($notification->data);
 
                         $isRead = !is_null($notification->read_at);
 
                         $isGame = ($data['category'] ?? '') === 'game';
 
                         $iconColor = $isGame
-                            ? 'text-sky-500 bg-sky-50 dark:text-sky-400 dark:bg-sky-950/50'
-                            : 'text-emerald-500 bg-emerald-50 dark:text-emerald-400 dark:bg-emerald-950/50';
+                            ? 'text-accent bg-accent-soft '
+                            : 'text-accent bg-accent-soft ';
                     @endphp
 
                     <!-- Notification Row -->
                     <div
                         class="flex items-stretch gap-2 p-3 sm:p-4 transition-colors
-                        {{ $isRead ? 'bg-white dark:bg-gray-800' : 'bg-sky-50/50 dark:bg-sky-950/10' }}
-                        hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                        {{ $isRead ? 'bg-surface' : 'bg-accent-soft/50' }}
+                        hover:bg-surface-muted">
 
                         <!-- Clickable Notification -->
                         <form method="POST" action="{{ route('notifications.read', $notification->id) }}"
@@ -156,7 +156,7 @@
                             @csrf
 
                             <button type="submit"
-                                class="w-full h-full text-left flex items-start gap-4 group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 rounded-xl">
+                                class="w-full h-full text-left flex items-start gap-4 group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent rounded-xl">
 
                                 <!-- Notification Icon -->
                                 <div
@@ -170,32 +170,32 @@
                                     <div class="flex items-center gap-2 flex-wrap">
 
                                         <h3
-                                            class="text-sm font-bold text-gray-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                                            {{ $data['title'] ?? 'Notification' }}
+                                            class="text-sm font-bold text-ink group-hover:text-accent-hover transition-colors">
+                                            {{ $data['title'] ?? __('Notification') }}
                                         </h3>
 
                                         @unless ($isRead)
-                                            <span class="w-2 h-2 bg-sky-500 rounded-full shrink-0"></span>
+                                            <span class="w-2 h-2 bg-primary rounded-full shrink-0"></span>
                                         @endunless
 
                                     </div>
 
-                                    <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
+                                    <p class="text-sm text-ink-secondary mt-1 leading-relaxed">
                                         {{ $data['message'] ?? '' }}
                                     </p>
 
                                     <div class="flex items-center gap-3 mt-3 flex-wrap">
 
                                         <span
-                                            class="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1.5">
+                                            class="text-xs text-ink-muted flex items-center gap-1.5">
                                             <i class="fa-regular fa-clock"></i>
                                             {{ $notification->created_at->diffForHumans() }}
                                         </span>
 
                                         <span
                                             class="text-[10px] font-bold uppercase tracking-wider
-                                            {{ $isGame ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-600 dark:text-emerald-400' }}">
-                                            {{ $isGame ? 'Game' : 'Team' }}
+                                            {{ $isGame ? 'text-accent' : 'text-accent' }}">
+                                            {{ $isGame ? __('Game') : __('Team') }}
                                         </span>
 
                                     </div>
@@ -204,7 +204,7 @@
 
                                 <!-- Open Indicator -->
                                 <div
-                                    class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 group-hover:text-sky-500 group-hover:bg-sky-50 dark:group-hover:bg-sky-950/50 transition-colors">
+                                    class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-ink-muted group-hover:text-accent-hover group-hover:bg-accent-soft transition-colors">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                 </div>
 
@@ -213,15 +213,15 @@
 
                         <!-- Delete Individual Notification -->
                         <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}"
-                            onsubmit="return confirm('Are you sure you want to delete this notification?')"
+                            data-confirm="{{ __('Are you sure you want to delete this notification?') }}" onsubmit="return confirm(this.dataset.confirm)"
                             class="shrink-0 flex items-center">
 
                             @csrf
                             @method('DELETE')
 
                             <button type="submit"
-                                class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                                title="Delete notification" aria-label="Delete notification">
+                                class="w-9 h-9 rounded-xl flex items-center justify-center text-ink-muted hover:text-danger-hover hover:bg-danger-soft transition-colors"
+                                title="{{ __('Delete notification') }}" aria-label="{{ __('Delete notification') }}">
 
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
@@ -236,27 +236,27 @@
                     <div class="p-12 text-center space-y-4">
 
                         <div
-                            class="w-16 h-16 mx-auto rounded-2xl bg-gray-100 dark:bg-gray-700/60 text-gray-400 dark:text-gray-300 flex items-center justify-center text-2xl">
+                            class="w-16 h-16 mx-auto rounded-2xl bg-surface-muted text-ink-muted flex items-center justify-center text-2xl">
                             <i class="fa-regular fa-bell-slash"></i>
                         </div>
 
                         <div class="space-y-1">
 
-                            <h3 class="font-bold text-gray-900 dark:text-white">
-                                You're All Caught Up!
+                            <h3 class="font-bold text-ink">
+                                {{ __('You\'re All Caught Up!') }}
                             </h3>
 
-                            <p class="text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-                                You don't have any notifications yet. We'll let you know when something happens.
+                            <p class="text-sm text-ink-muted max-w-sm mx-auto">
+                                {{ __('You don\'t have any notifications yet. We\'ll let you know when something happens.') }}
                             </p>
 
                         </div>
 
                         <a href="{{ route('games.index') }}"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold rounded-xl transition-colors">
+                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold rounded-xl transition-colors">
 
                             <i class="fa-solid fa-compass"></i>
-                            Explore Games
+                            {{ __('Explore Games') }}
                         </a>
 
                     </div>
@@ -266,7 +266,7 @@
 
             <!-- Pagination -->
             @if ($notifications->hasPages())
-                <div class="px-5 py-4 border-t border-gray-100 dark:border-gray-700/70">
+                <div class="px-5 py-4 border-t border-line">
                     {{ $notifications->links() }}
                 </div>
             @endif

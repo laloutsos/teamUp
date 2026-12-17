@@ -17,8 +17,14 @@ class Applicant extends Model
         'contact_email',
         'message',
         'location',
-        'resume_path'
+        'resume_path',
+        'accepted_at',
     ];
+
+    protected function casts(): array
+    {
+        return ['accepted_at' => 'datetime'];
+    }
 
     // Relation to Game
     public function game(): BelongsTo

@@ -1,8 +1,10 @@
-@props(['id', 'name', 'label' => null, 'type' => 'text', 'value' => '', 'placeholder' => '', 'icon' => null])
+@props(['id', 'name', 'label' => null, 'type' => 'text', 'value' => '', 'placeholder' => '', 'icon' => null, 'errorBag' => 'default'])
+
+@php($message = $errors->getBag($errorBag)->first($name))
 
 <div>
     @if ($label)
-        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1" for="{{ $id }}">
+        <label class="block text-xs font-semibold text-ink-secondary mb-1" for="{{ $id }}">
             {{ $label }}
         </label>
     @endif
@@ -10,21 +12,23 @@
     <div class="relative flex items-center">
         @if ($icon)
             <i
-                class="{{ $icon }} absolute left-3.5 text-gray-400 dark:text-gray-500 text-sm pointer-events-none z-10"></i>
+                class="{{ $icon }} absolute left-3.5 text-ink-muted text-sm pointer-events-none z-10"></i>
         @endif
 
         <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}"
-            value="{{ old($name, $value) }}" placeholder="{{ $placeholder }}"
+            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
+            placeholder="{{ $placeholder }}"
+            @if ($message) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
             {{ $attributes->merge([
                 'class' =>
-                    'w-full py-2.5 text-sm bg-gray-50 dark:bg-gray-700/50 text-gray-900 dark:text-white border rounded-xl focus:bg-white dark:focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500 ' .
+                    'w-full py-2.5 text-sm bg-surface-muted text-ink border rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all placeholder:text-ink-muted ' .
                     ($icon ? 'pl-10 pr-4' : 'px-3.5') .
                     ' ' .
-                    ($errors->has($name) ? 'border-red-500' : 'border-gray-200 dark:border-gray-600'),
+                    ($message ? 'border-danger-line' : 'border-line-strong'),
             ]) }} />
     </div>
 
-    @error($name)
-        <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p>
-    @enderror
+    @if ($message)
+        <p id="{{ $id }}-error" class="text-danger text-xs mt-1 font-medium">{{ $message }}</p>
+    @endif
 </div>

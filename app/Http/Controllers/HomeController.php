@@ -16,16 +16,16 @@ class HomeController extends Controller
         $location = $user?->location;
 
         if ($user && $location) {
-            $games = Game::where('city', 'ilike', '%' . $location . '%')
-                ->orWhere('exact_location', 'ilike', '%' . $location . '%')
+            $games = Game::withParticipation(Auth::id())->where(fn ($query) => $query
+                ->whereLike('city', '%'.$location.'%')->orWhereLike('exact_location', '%'.$location.'%'))
                 ->latest()
                 ->limit(6)
                 ->get();
 
-            $title = "Games in " . $location;
+            $title = __('Games in :location', ['location' => $location]);
         } else {
-            $games = Game::latest()->limit(6)->get();
-            $title = "Upcoming Games";
+            $games = Game::withParticipation(Auth::id())->latest()->limit(6)->get();
+            $title = __('Upcoming Games');
         }
 
         $teams = Team::with('creator')
@@ -35,7 +35,7 @@ class HomeController extends Controller
                 }
             ])
             ->when($location, function ($query) use ($location) {
-                $query->where('city', 'ILIKE', '%' . $location . '%');
+                $query->whereLike('city', '%' . $location . '%');
             })
             ->where(function ($query) {
                 $query->whereNull('max_members')

@@ -10,3 +10,192 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@theme inline {
+    --color-canvas: var(--teamup-canvas);
+    --color-surface: var(--teamup-surface);
+    --color-surface-muted: var(--teamup-surface-muted);
+    --color-surface-hover: var(--teamup-surface-hover);
+    --color-ink: var(--teamup-ink);
+    --color-ink-secondary: var(--teamup-ink-secondary);
+    --color-ink-muted: var(--teamup-ink-muted);
+    --color-line: var(--teamup-line);
+    --color-line-strong: var(--teamup-line-strong);
+    --color-primary: var(--teamup-primary);
+    --color-primary-hover: var(--teamup-primary-hover);
+    --color-primary-pressed: var(--teamup-primary-pressed);
+    --color-on-primary: var(--teamup-on-primary);
+    --color-accent: var(--teamup-accent);
+    --color-accent-hover: var(--teamup-accent-hover);
+    --color-accent-soft: var(--teamup-accent-soft);
+    --color-accent-tint: var(--teamup-accent-tint);
+    --color-accent-line: var(--teamup-accent-line);
+    --color-brand-start: var(--teamup-brand-start);
+    --color-brand-end: var(--teamup-brand-end);
+    --color-banner: var(--teamup-banner);
+    --color-banner-end: var(--teamup-banner-end);
+    --color-on-banner: var(--teamup-on-banner);
+    --color-banner-muted: var(--teamup-banner-muted);
+    --color-danger: var(--teamup-danger);
+    --color-danger-hover: var(--teamup-danger-hover);
+    --color-danger-soft: var(--teamup-danger-soft);
+    --color-danger-tint: var(--teamup-danger-tint);
+    --color-danger-line: var(--teamup-danger-line);
+    --color-warning: var(--teamup-warning);
+    --color-warning-soft: var(--teamup-warning-soft);
+    --color-scrim: var(--teamup-scrim);
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+        --teamup-canvas: #f5f8f6;
+        --teamup-surface: #ffffff;
+        --teamup-surface-muted: #edf3ee;
+        --teamup-surface-hover: #e3ebe5;
+        --teamup-ink: #101914;
+        --teamup-ink-secondary: #33473b;
+        --teamup-ink-muted: #4e6255;
+        --teamup-line: #cedbd1;
+        --teamup-line-strong: #768a7c;
+
+        --teamup-primary: #147a41;
+        --teamup-primary-hover: #106738;
+        --teamup-primary-pressed: #0c532d;
+        --teamup-on-primary: #ffffff;
+        --teamup-accent: #116537;
+        --teamup-accent-hover: #0c502c;
+        --teamup-accent-soft: #e0f3e5;
+        --teamup-accent-tint: #ccebd5;
+        --teamup-accent-line: #609573;
+        --teamup-brand-start: #137842;
+        --teamup-brand-end: #174630;
+        --teamup-banner: #154e30;
+        --teamup-banner-end: #101f17;
+        --teamup-on-banner: #f6fff8;
+        --teamup-banner-muted: #cae9d3;
+
+        --teamup-danger: #a1253d;
+        --teamup-danger-hover: #821e32;
+        --teamup-danger-soft: #fcebef;
+        --teamup-danger-tint: #f8dce3;
+        --teamup-danger-line: #bc6275;
+        --teamup-warning: #79500e;
+        --teamup-warning-soft: #f9edd8;
+        --teamup-scrim: #080b09;
+
+        accent-color: var(--teamup-primary);
+    }
+
+    :root.dark {
+        color-scheme: dark;
+        --teamup-canvas: #0a0a0a;
+        --teamup-surface: #18181b;
+        --teamup-surface-muted: #222426;
+        --teamup-surface-hover: #2d322f;
+        --teamup-ink: #f3f7f4;
+        --teamup-ink-secondary: #d3ddd6;
+        --teamup-ink-muted: #acbcb1;
+        --teamup-line: #39433d;
+        --teamup-line-strong: #728178;
+
+        --teamup-primary: #22c55e;
+        --teamup-primary-hover: #4ade80;
+        --teamup-primary-pressed: #16a34a;
+        --teamup-on-primary: #07190d;
+        --teamup-accent: #64e692;
+        --teamup-accent-hover: #a3f4bb;
+        --teamup-accent-soft: #142d1d;
+        --teamup-accent-tint: #1c3e28;
+        --teamup-accent-line: #4d9266;
+        --teamup-brand-start: #8bf19d;
+        --teamup-brand-end: #39d979;
+        --teamup-banner: #153824;
+        --teamup-banner-end: #101512;
+
+        --teamup-danger: #fda4b5;
+        --teamup-danger-hover: #ffcad4;
+        --teamup-danger-soft: #351c23;
+        --teamup-danger-tint: #47252f;
+        --teamup-danger-line: #a65c70;
+        --teamup-warning: #f4cb83;
+        --teamup-warning-soft: #382b16;
+    }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid var(--teamup-accent);
+        outline-offset: 2px;
+    }
+}
+
+.teamup-header {
+    padding-top: env(safe-area-inset-top);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.has-navigation-dock {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+html:has(.has-navigation-dock) {
+    scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+.teamup-dock {
+    inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+    bottom: calc(0.625rem + env(safe-area-inset-bottom));
+    margin-inline: auto;
+    max-width: 35rem;
+}
+
+/* Mapbox loads its own stylesheet after the app styles in these views. */
+.mapboxgl-ctrl-geocoder {
+    border-color: var(--teamup-line-strong) !important;
+    background-color: var(--teamup-surface-muted) !important;
+}
+
+.mapboxgl-ctrl-geocoder:focus-within {
+    border-color: var(--teamup-accent) !important;
+}
+
+.mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--input {
+    color: var(--teamup-ink) !important;
+}
+
+.mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--input::placeholder {
+    color: var(--teamup-ink-muted) !important;
+}
+
+.mapboxgl-ctrl-geocoder :is(.mapboxgl-ctrl-geocoder--button, .suggestions) {
+    background-color: var(--teamup-surface) !important;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions {
+    border-color: var(--teamup-line) !important;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions > li > a {
+    color: var(--teamup-ink) !important;
+}
+
+.mapboxgl-ctrl-geocoder .suggestions > :is(li:hover, .active) > a {
+    background-color: var(--teamup-accent-soft) !important;
+    color: var(--teamup-accent) !important;
+}
+
+.mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--icon {
+    fill: var(--teamup-ink-muted) !important;
+}
+
+.mapboxgl-ctrl-attrib {
+    background-color: var(--teamup-surface) !important;
+    color: var(--teamup-ink-muted) !important;
+}
+
+.mapboxgl-ctrl-attrib a {
+    color: var(--teamup-ink-secondary) !important;
+}
+
+.dark .mapboxgl-ctrl-attrib-button {
+    filter: invert(1);
+}
